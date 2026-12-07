@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="{{lang}}" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{meta.title}}</title>
+  <meta name="description" content="{{meta.description}}">
+  <link rel="canonical" href="{{canonical}}">
+  <link rel="alternate" hreflang="en" href="https://ummka.app/">
+  <link rel="alternate" hreflang="ru" href="https://ummka.app/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://ummka.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{meta.title}}">
+  <meta property="og:description" content="{{meta.description}}">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:image" content="https://ummka.app/assets/img/app-icon.png">
+  <meta name="theme-color" content="#0b1422">
+  <link rel="icon" type="image/png" href="{{assets}}/img/favicon.png">
+  <link rel="apple-touch-icon" href="{{assets}}/img/apple-touch-icon.png">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        var lang = localStorage.getItem("ummka-lang");
+        if (!lang) {
+          var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+          for (var i = 0; i < prefs.length; i++) {
+            var code = String(prefs[i]).slice(0, 2).toLowerCase();
+            if (code === "ru" || code === "en") { lang = code; break; }
+          }
+        }
+        if (root.lang === "en" && lang === "ru" && location.pathname === "/") {
+          location.replace("/ru/" + location.hash);
+        }
+        var theme = localStorage.getItem("ummka-theme");
+        if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+      } catch (error) {}
+      root.classList.add("js");
+    })();
+  </script>
+  <link rel="preload" href="{{assets}}/fonts/geologica-{{fontSubset}}.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{assets}}/site.css">
+</head>
+<body>
+{{sprite}}
+
+<header class="nav">
+  <div class="wrap nav-row">
+    <a class="brand" href="{{path}}" aria-label="Ummka">{{bearSmall}}{{wordmark}}</a>
+    <nav class="nav-links" aria-label="{{nav.features}}">
+      <a href="#why">{{nav.why}}</a>
+      <a href="#features">{{nav.features}}</a>
+      <a href="#download">{{nav.download}}</a>
+    </nav>
+    <div class="nav-tools">
+      <a class="nav-gh" href="{{links.repo}}"><svg class="ic"><use href="#i-brand-github"/></svg><span>{{nav.github}}</span></a>
+      <a class="nav-lang" href="{{otherPath}}" data-set-lang="{{otherLangCode}}" lang="{{otherLangCode}}" hreflang="{{otherLangCode}}" aria-label="{{nav.otherLangLabel}}">{{nav.otherLang}}</a>
+      <button class="nav-theme" type="button" data-theme-toggle aria-label="{{nav.theme}}">
+        <svg class="ic sun"><use href="#i-sun"/></svg><svg class="ic moon"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="aurora" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="hero-head">
+        <h1>{{hero.title}}</h1>
+        <div class="hero-copy">
+          <p>{{hero.sub}}</p>
+          <div class="cta">
+            <a class="btn primary" href="{{links.mac}}"><svg class="ic"><use href="#i-brand-apple"/></svg>{{hero.primary}}</a>
+            <a class="btn ghost" href="{{links.android}}"><svg class="ic"><use href="#i-brand-android"/></svg>{{hero.secondary}}</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-row">
+        <div class="bear" data-bear>
+        <div class="bear-move"><div class="bear-sit">{{bear}}</div></div>
+        <i class="bear-shadow" aria-hidden="true"></i>
+      </div>
+        <div class="stage" data-stage>
+          <div class="win" data-win aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="scenes" data-scenes>
+        <div class="scene-tabs" role="group" aria-label="{{scenes.label}}">
+          <button type="button" data-scene="messages">{{scenes.messages}}</button>
+          <button type="button" data-scene="threads">{{scenes.threads}}</button>
+          <button type="button" data-scene="switch">{{scenes.switch}}</button>
+          <button type="button" data-scene="search">{{scenes.search}}</button>
+        </div>
+        <div class="scene-theme" role="group" aria-label="{{scenes.themeLabel}}">
+          <button type="button" data-theme-set="dark"><svg class="ic"><use href="#i-moon"/></svg>{{scenes.themeDark}}</button>
+          <button type="button" data-theme-set="light"><svg class="ic"><use href="#i-sun"/></svg>{{scenes.themeLight}}</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="why" id="why">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>{{why.title}}</h2>
+        <p>{{why.lead}}</p>
+      </header>
+
+      <div class="bento">
+        <article class="cell c-speed">
+          <div class="cell-copy">
+            <h3>{{why.speed.title}}</h3>
+            <p>{{why.speed.text}}</p>
+          </div>
+          <div class="speed-art" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </article>
+
+        <article class="cell c-size">
+          <div class="big"><span>{{why.size.value}}</span><small>{{why.size.unit}}</small></div>
+          <h3>{{why.size.title}}</h3>
+          <p>{{why.size.text}}</p>
+        </article>
+
+        <article class="cell c-links">
+          <div class="link-art" aria-hidden="true">
+            <div class="link-url"><svg class="ic"><use href="#i-link"/></svg>{{why.links.url}}</div>
+            <svg class="ic link-arrow"><use href="#i-arrow-right"/></svg>
+            <div class="link-msg"><b>{{why.links.author}}</b><span>{{why.links.target}}</span></div>
+          </div>
+          <h3>{{why.links.title}}</h3>
+          <p>{{why.links.text}}</p>
+        </article>
+
+        <article class="cell c-place">
+          <div class="cell-copy">
+            <h3>{{why.place.title}}</h3>
+            <p>{{why.place.text}}</p>
+          </div>
+          <ul class="draft-art" aria-hidden="true">{{draftRows}}</ul>
+        </article>
+
+        <article class="cell c-native">
+          <div class="note-art" aria-hidden="true">
+            <img src="{{assets}}/img/apple-touch-icon.png" width="40" height="40" alt="">
+            <div><div class="note-top"><b>{{why.native.who}}</b><time>{{why.native.now}}</time></div><span>{{why.native.what}}</span></div>
+          </div>
+          <h3>{{why.native.title}}</h3>
+          <p>{{why.native.text}}</p>
+        </article>
+
+        <article class="cell c-themes">
+          <ul class="theme-art" aria-hidden="true">{{themeRoles}}</ul>
+          <h3>{{why.themes.title}}</h3>
+          <p>{{why.themes.text}}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>{{features.title}}</h2>
+        <p>{{features.lead}}</p>
+      </header>
+      <div class="fgrid">{{featureGroups}}</div>
+      <p class="scope">{{features.scope}}</p>
+    </div>
+  </section>
+
+  <section class="download" id="download">
+    <div class="wrap download-row">
+      <img class="app-icon" src="{{assets}}/img/app-icon.png" width="168" height="168" alt="" loading="lazy">
+      <div class="download-copy">
+        <h2>{{download.title}}</h2>
+        <p>{{download.lead}}</p>
+        <div class="cta">
+          <a class="btn primary" href="{{links.mac}}"><svg class="ic"><use href="#i-brand-apple"/></svg><span>{{download.mac}}<small>{{download.macNote}}</small></span></a>
+          <a class="btn ghost" href="{{links.android}}"><svg class="ic"><use href="#i-brand-android"/></svg><span>{{download.android}}<small>{{download.androidNote}}</small></span></a>
+        </div>
+        <p class="fine">{{download.planned}} {{download.sso}} <a href="{{links.serverSetup}}">{{download.ssoLink}}</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>{{footer.license}} {{footer.disclaimer}}</p>
+    <nav aria-label="GitHub">
+      <a href="{{links.repo}}">{{nav.github}}</a>
+      <a href="{{links.releases}}">{{footer.releases}}</a>
+      <a href="{{links.build}}">{{download.source}}</a>
+    </nav>
+  </div>
+</footer>
+
+<script type="application/json" id="demo-data">{{demoData}}</script>
+<script src="{{assets}}/site.js" defer></script>
+</body>
+</html>
