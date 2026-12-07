@@ -6,14 +6,24 @@
   <title>{{meta.title}}</title>
   <meta name="description" content="{{meta.description}}">
   <link rel="canonical" href="{{canonical}}">
-  <link rel="alternate" hreflang="en" href="https://ummka.app/">
-  <link rel="alternate" hreflang="ru" href="https://ummka.app/ru/">
+  {{hreflangs}}
   <link rel="alternate" hreflang="x-default" href="https://ummka.app/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{meta.title}}">
   <meta property="og:description" content="{{meta.description}}">
   <meta property="og:url" content="{{canonical}}">
-  <meta property="og:image" content="https://ummka.app/assets/img/app-icon.png">
+  <meta property="og:site_name" content="Ummka">
+  <meta property="og:locale" content="{{ogLocale}}">
+  {{ogLocaleAlternates}}
+  <meta property="og:image" content="{{ogImage}}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{meta.title}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{meta.title}}">
+  <meta name="twitter:description" content="{{meta.description}}">
+  <meta name="twitter:image" content="{{ogImage}}">
   <meta name="theme-color" content="#0b1422">
   <link rel="icon" type="image/png" href="{{assets}}/img/favicon.png">
   <link rel="apple-touch-icon" href="{{assets}}/img/apple-touch-icon.png">
@@ -21,16 +31,18 @@
     (function () {
       var root = document.documentElement;
       try {
+        var paths = {{langPaths}};
         var lang = localStorage.getItem("ummka-lang");
-        if (!lang) {
+        if (!paths[lang]) {
+          lang = null;
           var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
           for (var i = 0; i < prefs.length; i++) {
             var code = String(prefs[i]).slice(0, 2).toLowerCase();
-            if (code === "ru" || code === "en") { lang = code; break; }
+            if (paths[code]) { lang = code; break; }
           }
         }
-        if (root.lang === "en" && lang === "ru" && location.pathname === "/") {
-          location.replace("/ru/" + location.hash);
+        if (root.lang === "en" && lang && lang !== "en" && location.pathname === "/") {
+          location.replace(paths[lang] + location.hash);
         }
         var theme = localStorage.getItem("ummka-theme");
         if (theme === "light" || theme === "dark") root.dataset.theme = theme;
@@ -54,7 +66,7 @@
     </nav>
     <div class="nav-tools">
       <a class="nav-gh" href="{{links.repo}}"><svg class="ic"><use href="#i-brand-github"/></svg><span>{{nav.github}}</span></a>
-      <a class="nav-lang" href="{{otherPath}}" data-set-lang="{{otherLangCode}}" lang="{{otherLangCode}}" hreflang="{{otherLangCode}}" aria-label="{{nav.otherLangLabel}}">{{nav.otherLang}}</a>
+      <span class="nav-langs">{{langLinks}}</span>
       <button class="nav-theme" type="button" data-theme-toggle aria-label="{{nav.theme}}">
         <svg class="ic sun"><use href="#i-sun"/></svg><svg class="ic moon"><use href="#i-moon"/></svg>
       </button>
@@ -91,6 +103,7 @@
         <div class="scene-tabs" role="group" aria-label="{{scenes.label}}">
           <button type="button" data-scene="messages">{{scenes.messages}}</button>
           <button type="button" data-scene="threads">{{scenes.threads}}</button>
+          <button type="button" data-scene="files">{{scenes.files}}</button>
           <button type="button" data-scene="switch">{{scenes.switch}}</button>
           <button type="button" data-scene="search">{{scenes.search}}</button>
         </div>
@@ -126,6 +139,23 @@
           <p>{{why.size.text}}</p>
         </article>
 
+        <article class="cell c-quote">
+          <div class="quote-art" aria-hidden="true">
+            <p>{{why.quote.before}} <mark>{{why.quote.picked}}</mark><span class="quote-pop"><svg class="ic"><use href="#i-reply"/></svg>{{why.quote.reply}}</span></p>
+            <div class="quote-draft"><blockquote>{{why.quote.picked}}</blockquote>{{why.quote.answer}}</div>
+          </div>
+          <h3>{{why.quote.title}}</h3>
+          <p>{{why.quote.text}}</p>
+        </article>
+
+        <article class="cell c-viewer">
+          <div class="cell-copy">
+            <h3>{{why.viewer.title}}</h3>
+            <p>{{why.viewer.text}}</p>
+          </div>
+          {{viewerArt}}
+        </article>
+
         <article class="cell c-links">
           <div class="link-art" aria-hidden="true">
             <div class="link-url"><svg class="ic"><use href="#i-link"/></svg>{{why.links.url}}</div>
@@ -133,7 +163,7 @@
             <div class="link-msg"><b>{{why.links.author}}</b><span>{{why.links.target}}</span></div>
           </div>
           <h3>{{why.links.title}}</h3>
-          <p>{{why.links.text}}</p>
+          <p>{{why.links.text}} <a href="{{links.appLinks}}">{{why.links.setup}}</a></p>
         </article>
 
         <article class="cell c-place">
@@ -158,6 +188,7 @@
           <h3>{{why.themes.title}}</h3>
           <p>{{why.themes.text}}</p>
         </article>
+
       </div>
     </div>
   </section>

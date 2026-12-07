@@ -1,0 +1,14 @@
+{
+  "name": "ummka-site",
+  "private": true,
+  "scripts": {
+    "build": "npm run pages && npm run icons && npm run bear && npm run previews",
+    "pages": "node build.mjs",
+    "icons": "sh scripts/build-icons.sh",
+    "bear": "PATH=\"/Applications/krita.app/Contents/MacOS:$PATH\" DYLD_FALLBACK_LIBRARY_PATH=\"$(brew --prefix cairo)/lib\" uv run --locked --python 3.12 src/motion/bear-walk.py",
+    "previews": "node og.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

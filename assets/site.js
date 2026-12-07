@@ -11,7 +11,10 @@
 
   /* Тема и язык */
   function setTheme(theme, save) {
+    root.classList.add("theme-switching");
     root.dataset.theme = theme;
+    void root.offsetWidth;
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
     if (save) store("ummka-theme", theme);
     for (const button of $$("[data-theme-set]")) {
       button.setAttribute("aria-pressed", String(button.dataset.themeSet === theme));
@@ -48,6 +51,26 @@
     });
   }
 
+  /* Просмотрщик вложений: четыре формата по очереди или по нажатию */
+  const viewer = $("[data-viewer]");
+  if (viewer) {
+    const viewerTabs = $$("[data-viewer-tab]", viewer);
+    const panes = $$("[data-viewer-pane]", viewer);
+    let current = 0;
+    let timer;
+    const show = (index) => {
+      current = index;
+      viewerTabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
+      panes.forEach((pane, i) => pane.classList.toggle("on", i === index));
+    };
+    const cycle = () => {
+      clearInterval(timer);
+      if (!reduce) timer = setInterval(() => !document.hidden && show((current + 1) % panes.length), 3200);
+    };
+    viewerTabs.forEach((tab, i) => tab.addEventListener("click", () => (show(i), cycle())));
+    cycle();
+  }
+
   /* Окно приложения */
   const stage = $("[data-stage]");
   const win = $("[data-win]");
@@ -55,10 +78,10 @@
   const { ui: U, text: T, people: P, channels: C } = D;
   const ic = (name, cls = "") => `<svg class="ic ${cls}"><use href="#i-${name}"/></svg>`;
   const person = (who) => (who === "me" ? D.me : P[who]);
-  const faces = { v: "vera", g: "gleb", d: "daria", e: "egor" };
+  const faces = { v: "vera", g: "gleb", d: "daria", e: "egor", b: "builder", me: "anna" };
   const face = (who) => {
     if (faces[who]) return `<img src="/assets/img/avatars/${faces[who]}.svg" alt="">`;
-    return who === "b" ? ic("bolt") : person(who).ini;
+    return person(who).ini;
   };
   const rxHtml = (list = []) =>
     list.map(([emoji, count, own]) => `<span class="${own ? "own" : ""}">${emoji} ${count}</span>`).join("") +
@@ -98,12 +121,12 @@
       ? `<div><span class="rep" data-rep><i>${m.rep.who.map((w) => `<u>${face(w)}</u>`).join("")}</i><b>${m.rep.n} ${plural(m.rep.n)}</b><time>${m.rep.time}</time>${ic("chevron-right")}</span></div>`
       : "";
     return `<div class="m ${cls}" data-id="${m.id}">
-      <div class="av ${m.who === "me" ? "me" : m.who === "b" ? "bot" : ""}">${face(m.who)}</div>
+      <div class="av">${face(m.who)}</div>
       <div><div class="mh"><b>${who.name}</b>${who.bot ? `<span class="bot">${U.bot}</span>` : ""}<time>${m.time}</time></div>
-      ${m.html ? `<div class="mt">${m.html}</div>` : ""}
+      ${m.html ? `<div class="mt">${m.html}</div>` : ""}${m.extra || ""}
       ${m.card ? `<div class="card"><b>${m.card[0]}</b>${m.card[1]}</div>` : ""}
       <div class="rx" data-rx>${rxHtml(m.rx)}</div>${rep}</div>
-      <div class="tools"><span>👍</span><span>✅</span><span>😄</span><span>${ic("mood-plus")}</span><span>${ic("message-2")}</span><span>${ic("bookmark")}</span><span>${ic("dots")}</span></div>
+      <div class="tools"><span>${ic("message-circle")}</span><span data-tool-react>${ic("mood-smile")}</span><span>${ic("bookmark")}</span><span>${ic("link")}</span><span>${ic("dots")}</span></div>
     </div>`;
   }
 
@@ -117,13 +140,13 @@
       rel: [
         { id: "m0", who: "g", time: "8:52", html: T.m0 },
         { id: "m1", who: "d", time: "9:05", html: T.m1, rx: [["👀", 2]], rep: { n: 2, who: ["v", "e"], time: "9:41" } },
-        { id: "m2", who: "e", time: "12:30", html: T.m2 },
+        { id: "m2", who: "e", time: "12:30", html: T.m2, extra: `<div class="imgs"><img src="/assets/img/demo/camp.jpg" alt="" data-photo="0"><img src="/assets/img/demo/peak.jpg" alt="" data-photo="1"></div>` },
         { id: "m3", who: "v", time: "15:40", html: T.m3, rx: [["🎉", 4], ["✅", 2]] },
       ],
       des: [
         { id: "d1", who: "d", time: "11:02", html: T.d1, rx: [["🔥", 3]] },
         { sep: U.newMessages },
-        { id: "d2", who: "e", time: "15:48", html: `${T.d2} <a data-link>${T.d2link}</a>` },
+        { id: "d2", who: "e", time: "15:48", html: `${T.d2} <a data-link>${T.d2link}</a>`, extra: `<div class="qcard"><div><img src="/assets/img/avatars/daria.svg" alt="">${P.d.name}<time>9:05</time></div><span>${T.m1.replace(/<\/?b>/g, "")}</span><small>${T.scope}</small></div>` },
         { id: "d3", who: "v", time: "15:51", html: T.d3 },
       ],
     },
@@ -144,7 +167,7 @@
           <button type="button" tabindex="-1">${ic("at")}</button>
           <button type="button" tabindex="-1">${ic("bookmark")}</button>
           <button type="button" tabindex="-1" data-theme-toggle title="${U.appearance}">${ic("settings")}</button>
-          <div class="w-me">${D.me.ini[0]}</div>
+          <div class="w-me">${face("me")}</div>
         </div>
       </div>
       <div class="w-body">
@@ -158,6 +181,7 @@
         <div class="w-dim"></div>
         <div class="w-switch" data-switch></div>
       </div>
+      <div class="w-view" data-view></div>
       <div class="w-cur" data-cur><svg viewBox="0 0 24 24"><path d="M5 3v15.6l4.1-3.9 2.9 6.4 2.5-1.1-2.9-6.3h5.8z" fill="#fff" stroke="#061839" stroke-width="1.4" stroke-linejoin="round"/></svg></div>`;
   }
 
@@ -171,6 +195,7 @@
     get switcher() { return $("[data-switch]", win); },
     get cur() { return $("[data-cur]", win); },
     get search() { return $("[data-search]", win); },
+    get view() { return $("[data-view]", win); },
   };
 
   function renderSide() {
@@ -186,7 +211,7 @@
     const cap = (label) => `<div class="w-cap">${ic("chevron-down")}<span>${label}</span>${ic("dots")}</div>`;
     const draftCount = Object.keys(st.drafts).length;
     el.side.innerHTML = `
-      <div class="w-team"><i>${D.teamInitial}</i><span>${D.team}</span>${ic("chevron-down")}</div>
+      <div class="w-team"><i><img src="/assets/img/avatars/team.svg" alt=""></i><span>${D.team}</span>${ic("chevron-down")}</div>
       <div class="w-find" data-find>${ic("search")}<span>${U.find}</span><kbd>⌘K</kbd></div>
       <div class="w-cats">
       <div class="w-row nav">${ic("messages")}<span>${U.threads}</span>${st.threads ? `<i class="badge">${st.threads}</i>` : ""}</div>
@@ -208,7 +233,7 @@
     st.chan = id;
     st.unread.delete(id);
     el.head.innerHTML = `
-      <div class="w-title"><b>${ic("hash")}${C[id].name}${ic("chevron-down", "chev")}${ic("star", id === "rel" ? "star fill" : "star")}</b><small>${C[id].topic}</small></div>
+      <div class="w-title"><b>${ic("hash")}${C[id].name}${ic("chevron-down", "chev")}${ic("star", id === "rel" ? "star fav" : "star")}</b><small>${C[id].topic}</small></div>
       <span class="w-act wide">${ic("users")}6</span><span class="w-act">${ic("search")}</span><span class="w-act">${ic("info-circle")}</span>`;
     el.feed.innerHTML =
       `<div class="day"><span>${U.today}</span></div>` +
@@ -223,7 +248,15 @@
       void feed.offsetWidth;
       feed.classList.add("swap");
     }
-    if (target) mark($(`[data-id="${target}"]`, el.feed));
+    const box = el.feed.parentElement;
+    const found = target && $(`[data-id="${target}"]`, el.feed);
+    if (found) {
+      // Цель ссылки выводится в видимую часть ленты.
+      box.scrollTop = Math.max(0, found.offsetTop - (box.clientHeight - found.offsetHeight) / 2);
+      mark(found);
+    } else {
+      box.scrollTop = box.scrollHeight;
+    }
     renderSide();
   }
 
@@ -237,6 +270,7 @@
   function push(container, m, flip) {
     const before = container.offsetHeight;
     container.insertAdjacentHTML("beforeend", messageHtml(m, "in"));
+    if (flip) container.parentElement.scrollTop = container.parentElement.scrollHeight;
     if (flip && !reduce) {
       const delta = container.offsetHeight - before;
       container.animate([{ transform: `translateY(${delta}px)` }, { transform: "none" }], {
@@ -249,6 +283,8 @@
 
   function react(node, list) {
     $("[data-rx]", node).innerHTML = rxHtml(list);
+    const box = el.feed.parentElement;
+    box.scrollTop = box.scrollHeight;
   }
 
   function showTyping(target, who) {
@@ -305,6 +341,58 @@
   }
 
   const closePane = () => win.classList.remove("pane-open");
+
+  /* Просмотрщик вложений поверх окна: галерея, таблица, документ и PDF */
+  const V = D.viewer;
+  const fileOf = (kind) => V.files.find((file) => file.kind === kind);
+  const photos = () => [
+    ["/assets/img/demo/camp-wide.jpg", fileOf("img").name],
+    ["/assets/img/demo/peak.jpg", fileOf("img").second],
+  ];
+  const tableHtml = ([head, ...rows]) =>
+    `<table><thead><tr>${head.map((cell) => `<th>${cell}</th>`).join("")}</tr></thead><tbody>${rows
+      .map((cells) => `<tr>${cells.map((cell) => `<td>${cell}</td>`).join("")}</tr>`)
+      .join("")}</tbody></table>`;
+  const mdInline = (text) => text.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  const mdSource = () => {
+    const mark = (text) => `<span class="syn">${text}</span>`;
+    const front = V.md.front.map(([key, value]) => `${key}: ${value}`).join("\n");
+    const items = V.md.items.map((item) => mark("- ") + item.replace(/(\*\*[^*]+\*\*|`[^`]+`)/g, mark("$1"))).join("\n");
+    return `---\n${front}\n---\n\n${mark(`# ${V.md.title}`)}\n\n${mark(`## ${V.md.sub}`)}\n\n${items}`;
+  };
+  function openView(kind, index = 0, source = false) {
+    const file = fileOf(kind);
+    const actions = `<span class="wv-actions"><i>${ic("download")}</i><i data-view-close>${ic("x")}</i></span>`;
+    const modes = file.mode
+      ? `<span class="wv-modes"><i class="${source ? "" : "on"}">${file.mode}</i><i class="${source ? "on" : ""}" data-view-source>${V.source}</i></span>`
+      : "<span></span>";
+    let html;
+    if (kind === "img") {
+      const [src, name] = photos()[index];
+      html = `<div class="wv-head"><b>${name}</b><span class="wv-count">${index + 1} / 2</span>${actions}</div>
+        <div class="wv-stage"><img src="${src}" alt=""><i class="wv-step ${index ? "previous" : "next"}" data-view-step>${ic(index ? "chevron-left" : "chevron-right")}</i></div>`;
+    } else if (kind === "pdf") {
+      html = `<div class="wv-head"><b>${file.name}</b><span></span>${actions}</div>
+        <div class="wv-meta">${V.pdf.meta}</div>
+        <div class="wv-bar">${ic("chevron-left")}<span>${V.pdf.page}</span>${ic("chevron-right")}<span class="wv-zoom">${ic("minus")}100 %${ic("plus")}</span></div>
+        <div class="wv-doc"><div class="wv-page"><h4>${V.pdf.title}</h4>${tableHtml(V.pdf.table)}</div></div>`;
+    } else {
+      const body =
+        kind === "csv"
+          ? tableHtml(V.table)
+          : source
+            ? `<pre class="wv-src">${mdSource()}</pre>`
+            : `<pre class="wv-front">${V.md.front.map(([key, value]) => `<i>${key}</i>: ${value}`).join("\n")}</pre><h4>${V.md.title}</h4><h5>${V.md.sub}</h5><ul>${V.md.items.map((item) => `<li>${mdInline(item)}</li>`).join("")}</ul>`;
+      html = `<div class="wv-head"><b>${file.name}</b>${modes}${actions}</div><div class="wv-doc"><div class="wv-paper wv-${kind}">${body}</div></div>`;
+    }
+    el.view.className = `w-view on ${kind === "img" ? "gallery" : "doc"}`;
+    el.view.innerHTML = html;
+  }
+  const closeView = () => el.view.classList.remove("on");
+  const filesHtml = () =>
+    `<div class="files">${["csv", "md", "pdf"]
+      .map((kind) => `<div class="file" data-file="${kind}">${ic("file-text")}<span><b>${fileOf(kind).name}</b><small>${fileOf(kind).size}</small></span>${ic("download")}</div>`)
+      .join("")}</div>`;
 
   function renderSwitch(query) {
     const all = [
@@ -383,6 +471,7 @@
   function reset() {
     st = base();
     closePane();
+    closeView();
     win.classList.remove("switching");
     el.search.classList.remove("focus");
     $("[data-search-text]", win).textContent = U.search;
@@ -396,29 +485,42 @@
       showTyping(el.typing, "g");
       await wait(1700);
       showTyping(el.typing, null);
-      const m4 = push(el.feed, { id: "m4", who: "g", time: "15:44", html: T.m4 }, true);
+      const m4 = push(el.feed, { id: "m4", who: "g", time: "15:44", html: `${T.m4} <span class="sel" data-sel>${T.m4q}</span><span class="selrep" data-selrep>${ic("reply")}${U.reply}</span>` }, true);
       await wait(700);
       st.unread.add("des");
       renderSide();
-      await moveTo($(".mt", m4), 0.4, 0.5);
+      await moveTo($(".mt", m4), 0.3, 0.5);
       m4.classList.add("hov");
       await wait(300);
-      await click($(".tools span", m4));
+      await click($("[data-tool-react]", m4));
       react(m4, [["👍", 1, true]]);
       await wait(500);
-      m4.classList.remove("hov");
       st.badges.e = 1;
       renderSide();
-      await wait(500);
       react(m4, [["👍", 3, true], ["🚀", 1]]);
-      await click(el.comp, 0.3, 0.3);
+      await wait(400);
+      m4.classList.remove("hov");
+      const picked = $("[data-sel]", m4);
+      await moveTo(picked, 0, 0.55, 450);
+      el.cur.classList.add("down");
+      picked.classList.add("on");
+      await moveTo(picked, 1, 0.55, 500);
+      el.cur.classList.remove("down");
+      const pop = $("[data-selrep]", m4);
+      pop.classList.add("on");
+      await wait(500);
+      await click(pop);
+      pop.classList.remove("on");
+      picked.classList.remove("on");
       el.comp.classList.add("focus");
-      setInput(el.comp, "");
-      await type((value) => setInput(el.comp, value), T.mine);
+      const quoted = `> ${T.m4q}\n`;
+      setInput(el.comp, quoted);
+      await wait(350);
+      await type((value) => setInput(el.comp, value), T.mine, quoted);
       await wait(300);
       await click($("[data-send]", el.comp));
       setInput(el.comp, "");
-      push(el.feed, { id: "mine", who: "me", time: "15:46", html: T.mine }, true);
+      push(el.feed, { id: "mine", who: "me", time: "15:46", html: `<blockquote>${T.m4q}</blockquote>${T.mine}` }, true);
       await wait(1500);
       el.comp.classList.remove("focus");
       push(el.feed, { id: "card", who: "b", time: "16:00", card: [T.cardTitle, T.cardText] }, true);
@@ -432,6 +534,10 @@
       await click($('[data-id="m1"] [data-rep]', el.feed));
       openThread();
       const thread = () => $("[data-thread]", el.pane);
+      const toLatest = () => {
+        const box = thread().parentElement;
+        box.scrollTo({ top: box.scrollHeight, behavior: reduce ? "auto" : "smooth" });
+      };
       const paneTyping = () => $("[data-typing]", el.pane);
       const paneComp = () => $("[data-comp]", el.pane);
       await wait(1100);
@@ -441,6 +547,7 @@
       st.thread.push({ id: "t3", who: "v", time: "15:42", html: T.t3 });
       push(thread(), st.thread.at(-1));
       countReplies();
+      toLatest();
       await wait(800);
       await click(paneComp(), 0.3, 0.3);
       paneComp().classList.add("focus");
@@ -452,11 +559,46 @@
       st.thread.push({ id: "t4", who: "me", time: "15:43", html: T.tMine });
       push(thread(), st.thread.at(-1));
       countReplies();
+      toLatest();
       await wait(1500);
       await click($("[data-close]", el.pane));
       closePane();
       mark($('[data-id="m1"]', el.feed));
       await wait(2400);
+    },
+
+    async files() {
+      st.feeds.rel = st.feeds.rel.filter((m) => m.id !== "m1");
+      showChannel("rel");
+      await wait(900);
+      await click($('[data-photo="0"]', el.feed), 0.5, 0.55);
+      openView("img", 0);
+      await wait(1700);
+      await click($("[data-view-step]", el.view));
+      openView("img", 1);
+      await wait(1700);
+      await click($("[data-view-close]", el.view));
+      closeView();
+      await wait(500);
+      showTyping(el.typing, "d");
+      await wait(1100);
+      showTyping(el.typing, null);
+      const post = push(el.feed, { id: "mf", who: "d", time: "15:42", html: T.filesMsg, extra: filesHtml() }, true);
+      await wait(900);
+      for (const kind of ["csv", "md", "pdf"]) {
+        await click($(`[data-file="${kind}"]`, post), 0.35, 0.5);
+        openView(kind);
+        await wait(kind === "md" ? 1700 : 2300);
+        if (kind === "md") {
+          await click($("[data-view-source]", el.view));
+          openView("md", 0, true);
+          await wait(2200);
+        }
+        await click($("[data-view-close]", el.view));
+        closeView();
+        await wait(450);
+      }
+      await wait(700);
     },
 
     async switch() {
@@ -484,7 +626,7 @@
       await click(link);
       showChannel("rel", { swap: true, target: "m1" });
       await wait(900);
-      await type((value) => setInput(el.comp, value), root.lang === "ru" ? "ды" : "eads", T.draft);
+      await type((value) => setInput(el.comp, value), T.draftRest, T.draft);
       await wait(2200);
     },
 
@@ -533,134 +675,46 @@
     tab.addEventListener("click", () => play(tab.dataset.scene, !reduce));
   }
 
-  /* Медвежонок: голова взята из знака, тело и лапы собраны под походку.
-     Выходит шагом слева и садится в позу логотипа. Координаты в единицах знака (512). */
+  /* Медвежонок: покадровый выход и посадка (src/motion/bear-walk.py). Последний кадр совпадает
+     со знаком, поэтому в конце ролик подменяется векторным знаком без скачка. */
   const bear = $("[data-bear]");
-  const GROUND = 452;
-  const HIP_Y = 352;
-  const BONE = 58;
-  const STRIDE = 118;
-  const STANCE = 0.62;
-  const NECK = [245, 235];
-  const SHOULDER = [388, 288];
-  const HEAD_TILT = 44;
-  const legs = {
-    fh: { x: 152, at: 0.5, knee: 1 },
-    ff: { x: 368, at: 0.72, knee: -1 },
-    nh: { x: 132, at: 0, knee: 1 },
-    nf: { x: 348, at: 0.22, knee: -1 },
-  };
-
-  function buildRig() {
-    const body = `<circle cx="150" cy="286" r="104"/><circle cx="330" cy="280" r="100"/><circle cx="386" cy="316" r="84"/><ellipse cx="240" cy="300" rx="130" ry="88"/><circle cx="50" cy="262" r="17"/>`;
-    const logo = $(".bear-svg", bear).innerHTML;
-    const leg = (id, cls, width) => `<polyline data-leg="${id}" class="${cls}" stroke-width="${width}"/>`;
-    const cover = (id) => `<circle cx="${legs[id].x}" cy="${HIP_Y - 34}" r="44"/>`;
-    const holder = document.createElement("div");
-    holder.innerHTML = `<svg class="bear-rig" viewBox="0 0 512 512" aria-hidden="true">
-      <defs><clipPath id="bear-head-clip"><polygon points="118,6 486,6 486,138 352,246 150,256 118,190"/></clipPath></defs>
-      <g data-bob class="k">${body}</g>
-      ${Object.keys(legs).map((id) => leg(id, "kl", 82)).join("")}
-      <g data-head><g clip-path="url(#bear-head-clip)">${logo}</g></g>
-      ${leg("fh", "sl", 62)}${leg("ff", "sl", 62)}
-      <g data-bob class="f">${body}</g>
-      ${leg("nh", "kl", 78)}${leg("nf", "kl", 78)}${leg("nh", "fl", 62)}${leg("nf", "fl", 62)}
-      <g data-bob class="f">${cover("nh")}${cover("nf")}</g>
-    </svg>`;
-    return holder.firstElementChild;
-  }
-
-  /* cycle — доля шага 0..1, settle — 0..1 возврат лап под корпус перед посадкой */
-  function poseRig(rig, cycle, settle = 0) {
-    const bob = 2.5 * Math.sin(cycle * 4 * Math.PI) * (1 - settle);
-    for (const line of $$("[data-leg]", rig)) {
-      const { x, at, knee } = legs[line.dataset.leg];
-      const u = (((cycle + at) % 1) + 1) % 1;
-      let dx;
-      let lift = 0;
-      if (u < STANCE) {
-        dx = STRIDE * (0.5 - u / STANCE);
-      } else {
-        const v = (u - STANCE) / (1 - STANCE);
-        dx = -STRIDE * 0.5 * Math.cos(v * Math.PI);
-        lift = 24 * Math.sin(v * Math.PI);
-      }
-      dx *= 1 - settle;
-      lift *= 1 - settle;
-      const hip = [x, HIP_Y + bob];
-      const ankle = [x + dx, GROUND - lift];
-      const reach = Math.min(Math.hypot(ankle[0] - hip[0], ankle[1] - hip[1]), BONE * 2 - 1);
-      const base = Math.atan2(ankle[0] - hip[0], ankle[1] - hip[1]);
-      const bend = Math.acos(reach / (BONE * 2)) * knee;
-      const joint = [hip[0] + BONE * Math.sin(base + bend), hip[1] + BONE * Math.cos(base + bend)];
-      const toe = [ankle[0] + 20, ankle[1] + lift * 0.45];
-      line.setAttribute("points", [hip, joint, ankle, toe].map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" "));
-    }
-    for (const part of $$("[data-bob]", rig)) part.setAttribute("transform", `translate(0 ${bob.toFixed(2)})`);
-    const nod = HEAD_TILT + 3.5 * Math.sin(cycle * 2 * Math.PI + 0.6) * (1 - settle);
-    $("[data-head]", rig).setAttribute(
-      "transform",
-      `translate(${SHOULDER[0] - NECK[0]} ${SHOULDER[1] - NECK[1] + bob}) rotate(${nod.toFixed(2)} ${NECK[0]} ${NECK[1]})`,
-    );
-  }
+  const WALK = { src: "/assets/img/bear-walk.webp", sit: 3350, total: 4417 };
 
   function bearEnters(onSit) {
     const move = $(".bear-move", bear);
-    const sit = $(".bear-sit", bear);
-    const rig = buildRig();
-    const box = bear.getBoundingClientRect();
-    const unit = box.width / 512;
-    const perCycle = (STRIDE / STANCE) * unit;
-    const wanted = Math.min(box.left + box.width * 1.3, 340);
-    const cycles = Math.max(2, Math.ceil(wanted / perCycle));
-    const distance = cycles * perCycle;
-    const duration = cycles * 500;
-    const settleTime = 220;
-    move.prepend(rig);
-    bear.classList.add("go", "walking");
-    poseRig(rig, 0);
-    move.style.transform = `translateX(${-distance}px)`;
-    if (distance < box.left + box.width * 1.3) move.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
-    const began = performance.now();
-    const frame = (now) => {
-      const elapsed = now - began;
-      if (elapsed < duration) {
-        const progress = elapsed / duration;
-        move.style.transform = `translateX(${-distance * (1 - progress)}px)`;
-        poseRig(rig, progress * cycles);
-        return requestAnimationFrame(frame);
-      }
-      move.style.transform = "";
-      const settle = Math.min(1, (elapsed - duration) / settleTime);
-      poseRig(rig, 0, settle);
-      if (settle < 1) return requestAnimationFrame(frame);
-      onSit();
+    const settled = () => {
+      bear.classList.add("go", "sat");
       bear.classList.remove("walking");
-      const timing = { duration: 640, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "both" };
-      rig.animate(
-        [
-          { opacity: 1, transform: "none" },
-          { opacity: 1, transform: "rotate(-24deg)", offset: 0.5 },
-          { opacity: 0, transform: "rotate(-38deg)", offset: 0.82 },
-          { opacity: 0, transform: "rotate(-38deg)" },
-        ],
-        timing,
-      ).finished.then(() => rig.remove());
-      sit.animate(
-        [
-          { opacity: 0, transform: "scale(0.96)" },
-          { opacity: 0, transform: "scale(0.96)", offset: 0.48 },
-          { opacity: 1, transform: "scale(0.99)", offset: 0.82 },
-          { opacity: 1, transform: "none" },
-        ],
-        timing,
-      ).finished.then((animation) => {
-        animation.cancel();
-        bear.classList.add("sat");
-        setTimeout(blinkLoop, 500);
-      });
+      setTimeout(blinkLoop, 600);
     };
-    requestAnimationFrame(frame);
+    const film = new Image();
+    film.className = "bear-walk";
+    film.alt = "";
+    // Ролик проигрывается один раз, и браузер запоминает, что он уже доигран: при обновлении
+    // страницы тот же адрес показал бы сразу последний кадр. Свежий blob-адрес запускает его заново,
+    // а сам файл при этом берётся из обычного кэша.
+    fetch(WALK.src)
+      .then((response) => (response.ok ? response.blob() : Promise.reject(new Error("no film"))))
+      .then((blob) => {
+        film.src = URL.createObjectURL(blob);
+        return film.decode();
+      })
+      .then(() => {
+        const box = bear.getBoundingClientRect();
+        move.prepend(film);
+        bear.classList.add("go", "walking");
+        if (box.left - box.width * 0.83 > 0) film.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 });
+        setTimeout(onSit, WALK.sit);
+        setTimeout(() => {
+          settled();
+          film.remove();
+          URL.revokeObjectURL(film.src);
+        }, WALK.total + 140);
+      })
+      .catch(() => {
+        settled();
+        onSit();
+      });
   }
 
   function blinkLoop() {
