@@ -54,7 +54,7 @@ export const ru = {
       text: "Работает на Rust + WebView. Без Electron и других «тяжёлых» технологий.",
     },
     size: {
-      value: "13",
+      value: "35",
       unit: "МБ",
       title: "Лёгкое приложение",
       text: "Скачивается за несколько секунд и почти не занимает места на диске.",
@@ -316,7 +316,7 @@ export const en = {
       text: "Runs on Rust + WebView. No Electron or other “heavy” technologies.",
     },
     size: {
-      value: "13",
+      value: "35",
       unit: "MB",
       title: "A lightweight app",
       text: "Downloads in a few seconds and takes almost no disk space.",
@@ -578,7 +578,7 @@ export const es = {
       text: "Funciona con Rust + WebView. Sin Electron ni otras tecnologías «pesadas».",
     },
     size: {
-      value: "13",
+      value: "35",
       unit: "MB",
       title: "Una app ligera",
       text: "Se descarga en unos segundos y casi no ocupa espacio en disco.",
