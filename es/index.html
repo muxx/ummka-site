@@ -33,7 +33,9 @@
   <script>
     (function () {
       var root = document.documentElement;
+      var theme;
       try {
+        theme = localStorage.getItem("ummka-theme");
         var paths = {"en":"/","ru":"/ru/","es":"/es/"};
         var lang = localStorage.getItem("ummka-lang");
         if (!paths[lang]) {
@@ -47,9 +49,10 @@
         if (root.lang === "en" && lang && lang !== "en" && location.pathname === "/") {
           location.replace(paths[lang] + location.hash);
         }
-        var theme = localStorage.getItem("ummka-theme");
-        if (theme === "light" || theme === "dark") root.dataset.theme = theme;
       } catch (error) {}
+      if (theme === "light" || theme === "dark") root.dataset.themeChoice = theme;
+      root.dataset.theme = root.dataset.themeChoice || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.querySelector('meta[name="theme-color"]').content = root.dataset.theme === "dark" ? "#0b1422" : "#f1f4f8";
       root.classList.add("js");
     })();
   </script>

@@ -15,14 +15,22 @@
     root.dataset.theme = theme;
     void root.offsetWidth;
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
-    if (save) store("ummka-theme", theme);
+    if (save) {
+      root.dataset.themeChoice = theme;
+      store("ummka-theme", theme);
+    }
     for (const button of $$("[data-theme-set]")) {
       button.setAttribute("aria-pressed", String(button.dataset.themeSet === theme));
     }
     $('meta[name="theme-color"]').content = theme === "dark" ? "#0b1422" : "#f1f4f8";
   }
   const toggleTheme = () => setTheme(root.dataset.theme === "dark" ? "light" : "dark", true);
-  setTheme(root.dataset.theme, false);
+  const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+  const applyPreferredTheme = () => setTheme(root.dataset.themeChoice || (systemTheme.matches ? "dark" : "light"), false);
+  applyPreferredTheme();
+  systemTheme.addEventListener("change", () => {
+    if (!root.dataset.themeChoice) applyPreferredTheme();
+  });
   document.addEventListener("click", (event) => {
     const target = event.target.closest("[data-theme-toggle], [data-theme-set], [data-set-lang]");
     if (!target) return;
