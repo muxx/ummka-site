@@ -9,6 +9,18 @@
     } catch {}
   };
 
+  const platform = navigator.userAgentData?.platform || navigator.userAgent;
+  if (/\bAndroid\b/i.test(platform)) {
+    for (const android of $$('[data-download="android"]')) {
+      const group = android.parentElement;
+      const mac = group.querySelector('[data-download="mac"]');
+      group.prepend(android);
+      android.classList.replace("ghost", "primary");
+      mac.classList.replace("primary", "ghost");
+      for (const label of $$("[data-alt-label]", group)) label.textContent = label.dataset.altLabel;
+    }
+  }
+
   /* Тема и язык */
   function setTheme(theme, save) {
     root.classList.add("theme-switching");

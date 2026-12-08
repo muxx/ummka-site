@@ -86,8 +86,8 @@
         <div class="hero-copy">
           <p>{{hero.sub}}</p>
           <div class="cta">
-            <a class="btn primary" href="{{links.mac}}"><svg class="ic"><use href="#i-brand-apple"/></svg>{{hero.primary}}</a>
-            <a class="btn ghost" href="{{links.android}}"><svg class="ic"><use href="#i-brand-android"/></svg>{{hero.secondary}}</a>
+            <a class="btn primary" data-download="mac" href="{{links.mac}}"><svg class="ic"><use href="#i-brand-apple"/></svg><span data-alt-label="macOS">{{hero.mac}}</span></a>
+            <a class="btn ghost" data-download="android" href="{{links.android}}"><svg class="ic"><use href="#i-brand-android"/></svg><span data-alt-label="{{hero.android}}">Android</span></a>
           </div>
         </div>
       </div>
@@ -214,8 +214,8 @@
         <h2>{{download.title}}</h2>
         <p>{{download.lead}}</p>
         <div class="cta">
-          <a class="btn primary" href="{{links.mac}}"><svg class="ic"><use href="#i-brand-apple"/></svg><span>{{download.mac}}<small>{{download.macNote}}</small></span></a>
-          <a class="btn ghost" href="{{links.android}}"><svg class="ic"><use href="#i-brand-android"/></svg><span>{{download.android}}<small>{{download.androidNote}}</small></span></a>
+          <a class="btn primary" data-download="mac" href="{{links.mac}}"><svg class="ic"><use href="#i-brand-apple"/></svg><span>{{download.mac}}<small>{{download.macNote}}</small></span></a>
+          <a class="btn ghost" data-download="android" href="{{links.android}}"><svg class="ic"><use href="#i-brand-android"/></svg><span>{{download.android}}<small>{{download.androidNote}}</small></span></a>
         </div>
         <p class="fine">{{download.planned}} {{download.sso}} <a href="{{links.serverSetup}}">{{download.ssoLink}}</a></p>
       </div>
