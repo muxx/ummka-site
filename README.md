@@ -6,7 +6,7 @@ The https://ummka.app website. Static pages for GitHub Pages: English at the roo
 - `src/strings.mjs` holds the copy for every language and the sample conversation for the app window
 - `assets/site.css` and `assets/site.js` hold the styling, the bear's entrance and the window scenario
 - `src/motion/bear-walk.py` generates the walk and the sit from the outlines of the mark. The page loads `assets/img/bear-walk.webp`
-- `src/icons/` contains Tabler icons (MIT), `src/bear.svg` is the mark from `docs/logo`
+- `src/icons/` contains Tabler icons (MIT) and a custom Linux penguin, `src/bear.svg` is the mark from `docs/logo`
 - `assets/img/avatars/` contains the avatars for the sample conversation, in the Notionists style from DiceBear (CC0); the bot uses Bottts Neutral; the team icon `team.svg` was drawn for the site
 - `assets/img/demo/` contains the photos for the sample conversation, from Unsplash via picsum.photos (id 1036, Wolfgang Lutz; id 866)
 
