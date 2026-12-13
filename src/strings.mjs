@@ -6,6 +6,8 @@ const links = {
   mac: "https://github.com/muxx/ummka/releases/latest/download/ummka-macos-arm64.zip",
   android:
     "https://github.com/muxx/ummka/releases/latest/download/ummka-android-arm64.apk",
+  linux: "https://github.com/muxx/ummka/releases/latest/download/ummka-linux-amd64.deb",
+  linuxSetup: "https://github.com/muxx/ummka/blob/master/docs/linux.md",
   appLinks: "https://github.com/muxx/ummka/blob/master/docs/app-links.md",
   serverSetup: "https://github.com/muxx/ummka/blob/master/docs/server-setup.md",
   build: "https://github.com/muxx/ummka/blob/master/docs/build-from-source.md",
@@ -19,7 +21,7 @@ export const ru = {
   meta: {
     title: "Ummka. Mattermost, каким он должен быть",
     description:
-      "Ummka — открытый клиент Mattermost для macOS и Android. Быстрый, нативный и удобный.",
+      "Ummka — открытый клиент Mattermost для macOS, Linux и Android. Быстрый, нативный и удобный.",
   },
   nav: {
     why: "Отличия",
@@ -187,7 +189,10 @@ export const ru = {
     macNote: "Apple Silicon, ZIP",
     android: "Скачать для Android",
     androidNote: "ARM64, APK",
-    planned: "iOS, Windows и Linux в планах.",
+    linux: "Скачать для Linux",
+    linuxSystems: "Поддерживаем Ubuntu 24.04, Linux Mint 22 Cinnamon и 22.3 MATE с обновлениями.",
+    linuxSetup: "Как установить и обновить Ummka",
+    planned: "iOS и Windows в планах.",
     sso: "Для входа через SSO на своём сервере разрешите схему возврата Ummka.",
     ssoLink: "Настройка сервера",
     source: "Собрать из исходников",
@@ -281,7 +286,7 @@ export const en = {
   meta: {
     title: "Ummka. Mattermost, the way it should be",
     description:
-      "Ummka is an open-source Mattermost client for macOS and Android. Fast, native and comfortable.",
+      "Ummka is an open-source Mattermost client for macOS, Linux and Android. Fast, native and comfortable.",
   },
   nav: {
     why: "Why Ummka",
@@ -449,7 +454,10 @@ export const en = {
     macNote: "Apple Silicon, ZIP",
     android: "Download for Android",
     androidNote: "ARM64, APK",
-    planned: "iOS, Windows and Linux are planned.",
+    linux: "Download for Linux",
+    linuxSystems: "Supports up-to-date Ubuntu 24.04, Linux Mint 22 Cinnamon and 22.3 MATE.",
+    linuxSetup: "Install and update on Linux",
+    planned: "iOS and Windows are planned.",
     sso: "For SSO on a self-hosted server, allow the Ummka callback scheme.",
     ssoLink: "Server setup",
     source: "Build from source",
@@ -543,7 +551,7 @@ export const es = {
   meta: {
     title: "Ummka. Mattermost, como debería ser",
     description:
-      "Ummka es un cliente de código abierto de Mattermost para macOS y Android. Rápido, nativo y cómodo.",
+      "Ummka es un cliente de código abierto de Mattermost para macOS, Linux y Android. Rápido, nativo y cómodo.",
   },
   nav: {
     why: "Diferencias",
@@ -711,7 +719,10 @@ export const es = {
     macNote: "Apple Silicon, ZIP",
     android: "Descargar para Android",
     androidNote: "ARM64, APK",
-    planned: "iOS, Windows y Linux están previstos.",
+    linux: "Descargar para Linux",
+    linuxSystems: "Compatible con Ubuntu 24.04, Linux Mint 22 Cinnamon y 22.3 MATE con las últimas actualizaciones.",
+    linuxSetup: "Instalar y actualizar en Linux",
+    planned: "iOS y Windows están previstos.",
     sso: "Para usar SSO en un servidor propio, permite el esquema de retorno de Ummka.",
     ssoLink: "Configuración del servidor",
     source: "Compilar desde el código",

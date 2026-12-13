@@ -9,15 +9,26 @@
     } catch {}
   };
 
-  const platform = navigator.userAgentData?.platform || navigator.userAgent;
-  if (/\bAndroid\b/i.test(platform)) {
-    for (const android of $$('[data-download="android"]')) {
-      const group = android.parentElement;
-      const mac = group.querySelector('[data-download="mac"]');
-      group.prepend(android);
-      android.classList.replace("ghost", "primary");
-      mac.classList.replace("primary", "ghost");
-      for (const label of $$("[data-alt-label]", group)) label.textContent = label.dataset.altLabel;
+  const android = /\bAndroid\b/i.test(navigator.userAgentData?.platform || navigator.userAgent);
+  const linux = /\bLinux x86_64\b/i.test(navigator.userAgent) && !/\bCrOS\b/.test(navigator.userAgent);
+  if (android || linux) {
+    const target = android ? "android" : "linux";
+    const primary = $(`.download [data-download="${target}"]`);
+    primary.parentElement.prepend(primary);
+    primary.classList.replace("ghost", "primary");
+    $('.download [data-download="mac"]').classList.replace("primary", "ghost");
+
+    const heroMac = $('.hero [data-download="mac"]');
+    if (android) {
+      const heroAndroid = $('.hero [data-download="android"]');
+      heroMac.before(heroAndroid);
+      heroAndroid.classList.replace("ghost", "primary");
+      heroMac.classList.replace("primary", "ghost");
+      for (const label of $$(".hero [data-alt-label]")) label.textContent = label.dataset.altLabel;
+    } else {
+      const heroLinux = primary.cloneNode(true);
+      $("small", heroLinux).remove();
+      heroMac.replaceWith(heroLinux);
     }
   }
 
