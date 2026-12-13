@@ -33,8 +33,9 @@ export const ru = {
   hero: {
     title: "Mattermost, каким он должен быть",
     sub: "Открытый клиент для Mattermost. Быстрый, нативный и удобный.",
-    mac: "Скачать для macOS",
-    android: "Скачать для Android",
+    other: "Другие платформы",
+    short: "Другие",
+    choose: "Выбрать платформу",
     bearAlt: "Медвежонок Ummka",
   },
   scenes: {
@@ -298,8 +299,9 @@ export const en = {
   hero: {
     title: "Mattermost, the way it should be",
     sub: "An open-source client for Mattermost. Fast, native and comfortable.",
-    mac: "Download for macOS",
-    android: "Download for Android",
+    other: "Other platforms",
+    short: "Other",
+    choose: "Choose a platform",
     bearAlt: "The Ummka bear cub",
   },
   scenes: {
@@ -563,8 +565,9 @@ export const es = {
   hero: {
     title: "Mattermost, como debería ser",
     sub: "Un cliente de código abierto para Mattermost. Rápido, nativo y cómodo.",
-    mac: "Descargar para macOS",
-    android: "Descargar para Android",
+    other: "Otras plataformas",
+    short: "Otras",
+    choose: "Elegir plataforma",
     bearAlt: "El osezno de Ummka",
   },
   scenes: {

@@ -99,8 +99,15 @@
         <div class="hero-copy">
           <p>{{hero.sub}}</p>
           <div class="cta">
-            <a class="btn primary" data-download="mac" href="{{links.mac}}"><svg class="ic"><use href="#i-brand-apple"/></svg><span data-alt-label="macOS">{{hero.mac}}</span></a>
-            <a class="btn ghost" data-download="android" href="{{links.android}}"><svg class="ic"><use href="#i-brand-android"/></svg><span data-alt-label="{{hero.android}}">Android</span></a>
+            <button type="button" class="btn primary platform-picker" popovertarget="platforms" data-other="{{hero.other}}">
+              <span>{{hero.choose}}</span><span class="short">{{hero.short}}</span>
+              <svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </button>
+            <ul id="platforms" popover aria-label="{{hero.choose}}">
+              <li><a tabindex="0" href="{{links.mac}}"><svg class="ic" aria-hidden="true"><use href="#i-brand-apple"/></svg><span>macOS<small>{{download.macNote}}</small></span></a></li>
+              <li><a tabindex="0" href="{{links.android}}"><svg class="ic" aria-hidden="true"><use href="#i-brand-android"/></svg><span>Android<small>{{download.androidNote}}</small></span></a></li>
+              <li><a tabindex="0" href="{{links.linux}}"><svg class="ic" aria-hidden="true"><use href="#i-brand-linux"/></svg><span>Linux<small>x86-64, DEB</small></span></a></li>
+            </ul>
           </div>
         </div>
       </div>

@@ -9,28 +9,64 @@
     } catch {}
   };
 
-  const android = /\bAndroid\b/i.test(navigator.userAgentData?.platform || navigator.userAgent);
-  const linux = /\bLinux x86_64\b/i.test(navigator.userAgent) && !/\bCrOS\b/.test(navigator.userAgent);
-  if (android || linux) {
-    const target = android ? "android" : "linux";
-    const primary = $(`.download [data-download="${target}"]`);
-    primary.parentElement.prepend(primary);
-    primary.classList.replace("ghost", "primary");
-    $('.download [data-download="mac"]').classList.replace("primary", "ghost");
-
-    const heroMac = $('.hero [data-download="mac"]');
-    if (android) {
-      const heroAndroid = $('.hero [data-download="android"]');
-      heroMac.before(heroAndroid);
-      heroAndroid.classList.replace("ghost", "primary");
-      heroMac.classList.replace("primary", "ghost");
-      for (const label of $$(".hero [data-alt-label]")) label.textContent = label.dataset.altLabel;
-    } else {
-      const heroLinux = primary.cloneNode(true);
-      $("small", heroLinux).remove();
-      heroMac.replaceWith(heroLinux);
-    }
+  /* Загрузки */
+  function downloadPlatform() {
+    const ua = navigator.userAgent;
+    if (/\bAndroid\b/i.test(ua)) return "android";
+    if (/\bLinux x86_64\b/.test(ua) && !/\bCrOS\b/.test(ua)) return "linux";
+    if (/Macintosh/.test(ua) && navigator.maxTouchPoints < 2) return "mac";
+    return null;
   }
+
+  const picker = $(".platform-picker");
+  const platforms = $("#platforms");
+  const platform = downloadPlatform();
+  if (platform) {
+    const primary = $(`.download [data-download="${platform}"]`);
+    if (platform !== "mac") {
+      primary.parentElement.prepend(primary);
+      primary.classList.replace("ghost", "primary");
+      $('.download [data-download="mac"]').classList.replace("primary", "ghost");
+    }
+    const direct = primary.cloneNode(true);
+    direct.tabIndex = 0;
+    $("small", direct).remove();
+    picker.before(direct);
+    picker.classList.replace("primary", "ghost");
+    $("span", picker).textContent = picker.dataset.other;
+    picker.setAttribute("aria-label", picker.dataset.other);
+    picker.title = picker.dataset.other;
+    $$("a", platforms).find((link) => link.href === primary.href).parentElement.remove();
+  }
+
+  function placePlatforms() {
+    const button = picker.getBoundingClientRect();
+    const width = Math.min(innerWidth - 32, Math.max(260, button.width));
+    const below = innerHeight - button.bottom - 16;
+    const above = button.top - 16;
+    platforms.style.width = width + "px";
+    platforms.style.left = Math.max(16, Math.min(button.right - width, innerWidth - width - 16)) + "px";
+    const up = below < platforms.scrollHeight + 2 && above > below;
+    platforms.style.maxHeight = Math.max(0, up ? above : below) + "px";
+    platforms.style.top = (up ? button.top - 8 - platforms.offsetHeight : button.bottom + 8) + "px";
+  }
+  platforms.addEventListener("toggle", () => {
+    if (platforms.matches(":popover-open")) {
+      placePlatforms();
+      window.addEventListener("resize", placePlatforms);
+      window.addEventListener("scroll", placePlatforms);
+    } else {
+      window.removeEventListener("resize", placePlatforms);
+      window.removeEventListener("scroll", placePlatforms);
+    }
+  });
+  platforms.addEventListener("click", (event) => {
+    if (event.target.closest("a")) platforms.hidePopover();
+  });
+  document.addEventListener("focusin", (event) => {
+    if (event.target !== picker && !platforms.contains(event.target) && platforms.matches(":popover-open"))
+      platforms.hidePopover();
+  });
 
   /* Тема и язык */
   function setTheme(theme, save) {
