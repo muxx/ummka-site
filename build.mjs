@@ -65,9 +65,44 @@ const inlineMd = (text) =>
     .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
     .replace(/`([^`]+)`/g, "<code>$1</code>");
 
+// Fixed example from the Ummka reader. The card, hero and source use the same labels.
+function markdownExample(viewer, icon) {
+  const { md } = viewer;
+  const file = viewer.files.find((f) => f.kind === "md");
+  const source = `flowchart LR
+  A{${md.question}} -->|${md.yes}| B[${md.release}]
+  A -->|${md.no}| C[${md.revise}]`;
+  const document = [`# ${md.title}`, "", md.summary, "", "```mermaid", source, "```"].join("\n");
+  const description = `${md.question} ${md.yes} → ${md.release}. ${md.no} → ${md.revise}.`;
+  const diagram = `<svg class="release-flow" viewBox="0 0 324 162" role="img" aria-label="${escapeHtml(description)}"><use href="#release-flow"/></svg>`;
+  const modes = (label) => `<span class="vw-modes">
+    <button type="button" aria-pressed="true">${escapeHtml(label)}</button>
+    <button type="button" aria-pressed="false">${escapeHtml(viewer.source)}</button>
+  </span>`;
+  const name = `<b>${escapeHtml(file.name)}</b>`;
+  return {
+    pane: `<div class="vw-head">${name}${modes(file.mode)}<span class="vw-actions" aria-hidden="true">${icon("download")}${icon("x")}</span></div>
+      <div class="vw-doc">
+        <div class="vw-paper vw-md" data-md-preview>
+          <h4>${escapeHtml(md.title)}</h4><p>${inlineMd(md.summary)}</p>
+          <button type="button" class="md-open" aria-label="${escapeHtml(md.open)}" aria-haspopup="dialog">${diagram}${icon("arrows-maximize")}</button>
+        </div>
+        <pre class="md-source" tabindex="0" aria-label="${escapeHtml(viewer.source)}" hidden>${escapeHtml(document)}</pre>
+      </div>`,
+    dialog: `<dialog class="md-reader" aria-label="${escapeHtml(md.diagram)}">
+      <div class="vw-head">${name}${modes(md.diagram)}
+        <button type="button" class="md-close" aria-label="${escapeHtml(md.close)}">${icon("x")}</button>
+      </div>
+      <div class="md-expanded" data-md-preview>${diagram}</div>
+      <pre class="md-source" tabindex="0" aria-label="${escapeHtml(viewer.source)}" hidden>${escapeHtml(source)}</pre>
+    </dialog>`,
+  };
+}
+
 // Мини-копия просмотрщика вложений Ummka: галерея, таблица, документ и PDF.
 function viewerArt(viewer) {
   const icon = (name) => `<svg class="ic"><use href="#i-${name}"/></svg>`;
+  const example = markdownExample(viewer, icon);
   const row = (cells, tag) => `<tr>${cells.map((cell) => `<${tag}>${escapeHtml(cell)}</${tag}>`).join("")}</tr>`;
   const table = ([head, ...rows]) =>
     `<table><thead>${row(head, "th")}</thead><tbody>${rows.map((cells) => row(cells, "td")).join("")}</tbody></table>`;
@@ -79,21 +114,20 @@ function viewerArt(viewer) {
       `<div class="vw-head">${`<b>${escapeHtml(file.name)}</b>`}${actions}</div><div class="vw-stage"><img src="/assets/img/demo/camp-wide.jpg" alt="" loading="lazy"></div>`,
     csv: (file) =>
       `<div class="vw-head"><b>${escapeHtml(file.name)}</b>${modes(file)}${actions}</div><div class="vw-doc"><div class="vw-paper">${table(viewer.table)}</div></div>`,
-    md: (file) =>
-      `<div class="vw-head"><b>${escapeHtml(file.name)}</b>${modes(file)}${actions}</div><div class="vw-doc"><div class="vw-paper vw-md"><pre class="vw-front">${viewer.md.front.map(([key, value]) => `<i>${escapeHtml(key)}</i>: ${escapeHtml(value)}`).join("\n")}</pre><h4>${escapeHtml(viewer.md.title)}</h4><ul>${viewer.md.items.map((item) => `<li>${inlineMd(item)}</li>`).join("")}</ul></div></div>`,
+    md: () => example.pane,
     pdf: (file) =>
       `<div class="vw-head"><b>${escapeHtml(file.name)}</b>${actions}</div><div class="vw-meta">${escapeHtml(viewer.pdf.meta)}</div><div class="vw-bar">${icon("chevron-left")}<span>${escapeHtml(viewer.pdf.page)}</span>${icon("chevron-right")}<span class="vw-zoom">${icon("minus")}100 %${icon("plus")}</span></div><div class="vw-doc vw-pages"><div class="vw-page"><h4>${escapeHtml(viewer.pdf.title)}</h4>${table(viewer.pdf.table)}</div></div>`,
   };
   const tabs = viewer.files
-    .map((file, index) => `<button type="button" data-viewer-tab="${index}" aria-pressed="${index === 0}">${escapeHtml(file.tab)}</button>`)
+    .map((file, index) => `<button type="button" data-viewer-tab="${index}" aria-pressed="${file.kind === "md"}">${escapeHtml(file.tab)}</button>`)
     .join("");
   const panes = viewer.files
     .map(
       (file, index) =>
-        `<div class="vw-pane vw-${file.kind}${index === 0 ? " on" : ""}" data-viewer-pane="${index}">${bodies[file.kind](file)}</div>`,
+        `<div class="vw-pane vw-${file.kind}${file.kind === "md" ? " on" : ""}" data-viewer-pane="${index}">${bodies[file.kind](file)}</div>`,
     )
     .join("");
-  return `<div class="viewer-art" data-viewer><div class="vw-tabs">${tabs}</div><div class="vw-win" aria-hidden="true">${panes}</div></div>`;
+  return `<div class="viewer-art" data-viewer><div class="vw-tabs">${tabs}</div><div class="vw-win">${panes}</div>${example.dialog}</div>`;
 }
 
 function render(strings) {

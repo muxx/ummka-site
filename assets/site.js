@@ -123,19 +123,61 @@
   if (viewer) {
     const viewerTabs = $$("[data-viewer-tab]", viewer);
     const panes = $$("[data-viewer-pane]", viewer);
-    let current = 0;
-    let timer;
+    let current = panes.findIndex((pane) => pane.classList.contains("on"));
     const show = (index) => {
       current = index;
       viewerTabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
       panes.forEach((pane, i) => pane.classList.toggle("on", i === index));
     };
-    const cycle = () => {
-      clearInterval(timer);
-      if (!reduce) timer = setInterval(() => !document.hidden && show((current + 1) % panes.length), 3200);
-    };
-    viewerTabs.forEach((tab, i) => tab.addEventListener("click", () => (show(i), cycle())));
-    cycle();
+    viewerTabs.forEach((tab, i) => tab.addEventListener("click", () => show(i)));
+
+    // Start on Markdown. Once the visitor takes over, never advance under their pointer or focus.
+    if (!reduce) {
+      let timer;
+      const observer = new IntersectionObserver(([entry]) => {
+        clearInterval(timer);
+        if (entry.isIntersecting) {
+          timer = setInterval(() => {
+            if (!document.hidden && !viewer.matches(":hover")) show((current + 1) % panes.length);
+          }, 3200);
+        }
+      });
+      observer.observe(viewer);
+      const stop = () => {
+        observer.disconnect();
+        clearInterval(timer);
+      };
+      viewer.addEventListener("focusin", stop, { once: true });
+      viewer.addEventListener("pointerdown", stop, { once: true });
+    }
+
+    function bindSource(container) {
+      const [preview, source] = $$(".vw-modes button", container);
+      const page = $("[data-md-preview]", container);
+      const code = $(".md-source", container);
+      const select = (raw) => {
+        preview.setAttribute("aria-pressed", String(!raw));
+        source.setAttribute("aria-pressed", String(raw));
+        page.hidden = raw;
+        code.hidden = !raw;
+      };
+      preview.addEventListener("click", () => select(false));
+      source.addEventListener("click", () => select(true));
+      return select;
+    }
+    bindSource($(".vw-pane.vw-md", viewer));
+    const reader = $(".md-reader", viewer);
+    const selectMode = bindSource(reader);
+    const opener = $(".md-open", viewer);
+    opener.addEventListener("click", () => {
+      selectMode(false);
+      reader.showModal();
+    });
+    $(".md-close", reader).addEventListener("click", () => reader.close());
+    reader.addEventListener("click", (event) => {
+      if (event.target === reader) reader.close();
+    });
+    reader.addEventListener("close", () => opener.focus({ preventScroll: true }));
   }
 
   /* Окно приложения */
@@ -248,7 +290,7 @@
         <div class="w-dim"></div>
         <div class="w-switch" data-switch></div>
       </div>
-      <div class="w-view" data-view></div>
+      <div class="w-view" data-view inert></div>
       <div class="w-cur" data-cur><svg viewBox="0 0 24 24"><path d="M5 3v15.6l4.1-3.9 2.9 6.4 2.5-1.1-2.9-6.3h5.8z" fill="#fff" stroke="#061839" stroke-width="1.4" stroke-linejoin="round"/></svg></div>`;
   }
 
@@ -420,19 +462,10 @@
     `<table><thead><tr>${head.map((cell) => `<th>${cell}</th>`).join("")}</tr></thead><tbody>${rows
       .map((cells) => `<tr>${cells.map((cell) => `<td>${cell}</td>`).join("")}</tr>`)
       .join("")}</tbody></table>`;
-  const mdInline = (text) => text.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
-  const mdSource = () => {
-    const mark = (text) => `<span class="syn">${text}</span>`;
-    const front = V.md.front.map(([key, value]) => `${key}: ${value}`).join("\n");
-    const items = V.md.items.map((item) => mark("- ") + item.replace(/(\*\*[^*]+\*\*|`[^`]+`)/g, mark("$1"))).join("\n");
-    return `---\n${front}\n---\n\n${mark(`# ${V.md.title}`)}\n\n${mark(`## ${V.md.sub}`)}\n\n${items}`;
-  };
-  function openView(kind, index = 0, source = false) {
+  function openView(kind, index = 0, expanded = false) {
     const file = fileOf(kind);
     const actions = `<span class="wv-actions"><i>${ic("download")}</i><i data-view-close>${ic("x")}</i></span>`;
-    const modes = file.mode
-      ? `<span class="wv-modes"><i class="${source ? "" : "on"}">${file.mode}</i><i class="${source ? "on" : ""}" data-view-source>${V.source}</i></span>`
-      : "<span></span>";
+    const modes = `<span class="wv-modes"><i class="on">${expanded ? V.md.diagram : file.mode}</i><i>${V.source}</i></span>`;
     let html;
     if (kind === "img") {
       const [src, name] = photos()[index];
@@ -443,13 +476,12 @@
         <div class="wv-meta">${V.pdf.meta}</div>
         <div class="wv-bar">${ic("chevron-left")}<span>${V.pdf.page}</span>${ic("chevron-right")}<span class="wv-zoom">${ic("minus")}100 %${ic("plus")}</span></div>
         <div class="wv-doc"><div class="wv-page"><h4>${V.pdf.title}</h4>${tableHtml(V.pdf.table)}</div></div>`;
+    } else if (expanded) {
+      html = `<div class="wv-head"><b>${file.name}</b>${modes}<span class="wv-actions"><i data-view-close>${ic("x")}</i></span></div>
+        <div class="wv-expanded">${$(".md-expanded", viewer).innerHTML}</div>`;
     } else {
-      const body =
-        kind === "csv"
-          ? tableHtml(V.table)
-          : source
-            ? `<pre class="wv-src">${mdSource()}</pre>`
-            : `<pre class="wv-front">${V.md.front.map(([key, value]) => `<i>${key}</i>: ${value}`).join("\n")}</pre><h4>${V.md.title}</h4><h5>${V.md.sub}</h5><ul>${V.md.items.map((item) => `<li>${mdInline(item)}</li>`).join("")}</ul>`;
+      // The scripted window reuses the card artwork, independent of the selected card mode.
+      const body = kind === "csv" ? tableHtml(V.table) : $(".vw-paper.vw-md", viewer).innerHTML;
       html = `<div class="wv-head"><b>${file.name}</b>${modes}${actions}</div><div class="wv-doc"><div class="wv-paper wv-${kind}">${body}</div></div>`;
     }
     el.view.className = `w-view on ${kind === "img" ? "gallery" : "doc"}`;
@@ -657,9 +689,12 @@
         openView(kind);
         await wait(kind === "md" ? 1700 : 2300);
         if (kind === "md") {
-          await click($("[data-view-source]", el.view));
+          await click($(".md-open", el.view));
           openView("md", 0, true);
           await wait(2200);
+          await click($("[data-view-close]", el.view));
+          openView("md");
+          await wait(600);
         }
         await click($("[data-view-close]", el.view));
         closeView();

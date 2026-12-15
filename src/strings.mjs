@@ -103,12 +103,12 @@ export const ru = {
     },
     viewer: {
       title: "Вложения открываются внутри",
-      text: "Картинки, таблицы, Markdown и PDF открываются прямо в Ummka в удобном просмотрщике. Не нужно скачивать файл и искать, чем его открыть.",
+      text: "Картинки, таблицы и PDF открываются прямо в Ummka. Нажмите на схему Mermaid в сообщении или файле Markdown, чтобы увеличить её или посмотреть код.",
       source: "Исходник",
       files: [
         { kind: "img", tab: "Картинки", name: "Лагерь на выезде.jpg", second: "Вершина на закате.jpg" },
         { kind: "csv", tab: "Таблицы", name: "Сводка.csv", mode: "Таблица", size: "CSV · 1 КБ" },
-        { kind: "md", tab: "Markdown", name: "SKILL.md", mode: "Документ", size: "MD · 1 КБ" },
+        { kind: "md", tab: "Markdown", name: "Релиз.md", mode: "Документ", size: "MD · 1 КБ" },
         { kind: "pdf", tab: "PDF", name: "план-выпуска-2.5.pdf", size: "PDF · 127 КБ" },
       ],
       table: [
@@ -118,13 +118,16 @@ export const ru = {
         ["macOS", "21", "1"],
       ],
       md: {
-        front: [
-          ["name", "release-check"],
-          ["description", "Проверка сборки перед выпуском"],
-        ],
         title: "Проверка выпуска",
-        sub: "На телефоне",
-        items: ["Открыть канал и тред.", "Проверить **ночную тему**.", "Скачать `сводка.csv`."],
+        summary: "Проверяем **вход** и **поиск**.",
+        question: "Готово?",
+        yes: "Да",
+        release: "Выпуск",
+        no: "Нет",
+        revise: "Правки",
+        diagram: "Схема",
+        open: "Открыть схему Mermaid",
+        close: "Закрыть",
       },
       pdf: {
         meta: "Дарья Морозова · # релизы",
@@ -155,7 +158,7 @@ export const ru = {
       {
         title: "Содержимое",
         items: [
-          "Markdown, код и таблицы",
+          "Markdown, код, таблицы и схемы Mermaid",
           "Картинки, файлы и PDF внутри приложения",
           "Карточки интеграций и ботов",
           "Slash-команды",
@@ -258,7 +261,7 @@ export const ru = {
       m4q: "Предлагаю выпускать в 16:00.",
       mine: "Согласна, заметки к выпуску уже в канале.",
       scope: "Видно участникам ~релизы",
-      filesMsg: "Материалы к выпуску: сводка, скилл для проверки и план.",
+      filesMsg: "Материалы к выпуску: сводка, схема проверки и план.",
       cardTitle: "Релиз 2.4.0 опубликован",
       cardText: "macOS · Android · заметки к выпуску в карточке релиза",
       t1: "Нашла регрессию: после закрытия треда фокус уходит в начало ленты.",
@@ -369,12 +372,12 @@ export const en = {
     },
     viewer: {
       title: "Attachments open inside",
-      text: "Images, tables, Markdown and PDFs open right in Ummka in a clean viewer. No downloading and no hunting for an app to open them.",
+      text: "Open images, tables and PDFs right in Ummka. Select a Mermaid diagram in a message or Markdown file to enlarge it or view its source.",
       source: "Source",
       files: [
         { kind: "img", tab: "Images", name: "Offsite camp.jpg", second: "Peak at sunset.jpg" },
         { kind: "csv", tab: "Tables", name: "Summary.csv", mode: "Table", size: "CSV · 1 KB" },
-        { kind: "md", tab: "Markdown", name: "SKILL.md", mode: "Document", size: "MD · 1 KB" },
+        { kind: "md", tab: "Markdown", name: "Release.md", mode: "Document", size: "MD · 1 KB" },
         { kind: "pdf", tab: "PDF", name: "release-plan-2.5.pdf", size: "PDF · 127 KB" },
       ],
       table: [
@@ -384,13 +387,16 @@ export const en = {
         ["macOS", "21", "1"],
       ],
       md: {
-        front: [
-          ["name", "release-check"],
-          ["description", "Check a build before it ships"],
-        ],
-        title: "Release checklist",
-        sub: "On the phone",
-        items: ["Open a channel and a thread.", "Check the **dark theme**.", "Download `summary.csv`."],
+        title: "Release check",
+        summary: "Check **sign-in** and **search**.",
+        question: "Ready?",
+        yes: "Yes",
+        release: "Release",
+        no: "No",
+        revise: "Fixes",
+        diagram: "Diagram",
+        open: "Open Mermaid diagram",
+        close: "Close",
       },
       pdf: {
         meta: "Daria Morozova · # releases",
@@ -421,7 +427,7 @@ export const en = {
       {
         title: "Content",
         items: [
-          "Markdown, code and tables",
+          "Markdown, code, tables and Mermaid diagrams",
           "Images, files and PDFs inside the app",
           "Integration and bot cards",
           "Slash commands",
@@ -524,7 +530,7 @@ export const en = {
       m4q: "I suggest we ship at 16:00.",
       mine: "Agreed, the release notes are already in the channel.",
       scope: "Visible to members of ~releases",
-      filesMsg: "Release materials: the summary, the checklist skill and the plan.",
+      filesMsg: "Here are the release summary, review flow and schedule.",
       cardTitle: "Release 2.4.0 published",
       cardText: "macOS · Android · release notes on the release card",
       t1: "Found a regression: closing a thread moves focus to the top of the feed.",
@@ -635,12 +641,12 @@ export const es = {
     },
     viewer: {
       title: "Los adjuntos se abren dentro",
-      text: "Imágenes, tablas, Markdown y PDF se abren en Ummka en un visor cómodo. Sin descargar el archivo ni buscar con qué abrirlo.",
-      source: "Fuente",
+      text: "Abre imágenes, tablas y PDF en Ummka. Pulsa un diagrama Mermaid en un mensaje o archivo Markdown para ampliarlo o ver el código.",
+      source: "Código",
       files: [
         { kind: "img", tab: "Imágenes", name: "Campamento.jpg", second: "Cumbre al atardecer.jpg" },
         { kind: "csv", tab: "Tablas", name: "Resumen.csv", mode: "Tabla", size: "CSV · 1 KB" },
-        { kind: "md", tab: "Markdown", name: "SKILL.md", mode: "Documento", size: "MD · 1 KB" },
+        { kind: "md", tab: "Markdown", name: "Versión.md", mode: "Documento", size: "MD · 1 KB" },
         { kind: "pdf", tab: "PDF", name: "plan-de-lanzamiento-2.5.pdf", size: "PDF · 127 KB" },
       ],
       table: [
@@ -650,13 +656,16 @@ export const es = {
         ["macOS", "21", "1"],
       ],
       md: {
-        front: [
-          ["name", "release-check"],
-          ["description", "Comprobar una versión antes de publicarla"],
-        ],
-        title: "Comprobación de la versión",
-        sub: "En el teléfono",
-        items: ["Abrir un canal y un hilo.", "Comprobar el **tema oscuro**.", "Descargar `resumen.csv`."],
+        title: "Antes de publicar",
+        summary: "Comprueba el **acceso** y la **búsqueda**.",
+        question: "¿Listo?",
+        yes: "Sí",
+        release: "Publicar",
+        no: "No",
+        revise: "Corregir",
+        diagram: "Diagrama",
+        open: "Abrir diagrama Mermaid",
+        close: "Cerrar",
       },
       pdf: {
         meta: "Daria Morozova · # lanzamientos",
@@ -687,7 +696,7 @@ export const es = {
       {
         title: "Contenido",
         items: [
-          "Markdown, código y tablas",
+          "Markdown, código, tablas y diagramas Mermaid",
           "Imágenes, archivos y PDF dentro de la app",
           "Tarjetas de integraciones y bots",
           "Comandos de barra",
@@ -790,7 +799,7 @@ export const es = {
       m4q: "Propongo publicar a las 16:00.",
       mine: "De acuerdo, las notas de la versión ya están en el canal.",
       scope: "Visible para los miembros de ~lanzamientos",
-      filesMsg: "Materiales de la versión: el resumen, el skill de comprobación y el plan.",
+      filesMsg: "Aquí van el resumen, el diagrama de revisión y el calendario.",
       cardTitle: "Versión 2.4.0 publicada",
       cardText: "macOS · Android · notas de la versión en la tarjeta",
       t1: "Encontré una regresión: al cerrar un hilo, el foco salta al principio del canal.",
