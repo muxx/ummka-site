@@ -28,45 +28,63 @@
       primary.classList.replace("ghost", "primary");
       $('.download [data-download="mac"]').classList.replace("primary", "ghost");
     }
-    const direct = primary.cloneNode(true);
-    direct.tabIndex = 0;
-    $("small", direct).remove();
-    picker.before(direct);
+    const heroButton = primary.cloneNode(true);
+    heroButton.tabIndex = 0;
+    $("small", heroButton).remove();
+    picker.before(heroButton);
     picker.classList.replace("primary", "ghost");
     $("span", picker).textContent = picker.dataset.other;
     picker.setAttribute("aria-label", picker.dataset.other);
     picker.title = picker.dataset.other;
-    $$("a", platforms).find((link) => link.href === primary.href).parentElement.remove();
+
+    const current = $$(`[data-platform="${platform}"]`, platforms);
+    if (platform === "linux") {
+      const formats = $("#linux-formats");
+      primary.after(formats);
+      const heroFormats = formats.cloneNode(false);
+      heroFormats.id = "hero-linux-formats";
+      heroFormats.append(...current);
+      heroButton.setAttribute("popovertarget", heroFormats.id);
+      heroButton.after(heroFormats);
+    } else {
+      current[0].remove();
+    }
   }
 
-  function placePlatforms() {
-    const button = picker.getBoundingClientRect();
-    const width = Math.min(innerWidth - 32, Math.max(260, button.width));
-    const below = innerHeight - button.bottom - 16;
-    const above = button.top - 16;
-    platforms.style.width = width + "px";
-    platforms.style.left = Math.max(16, Math.min(button.right - width, innerWidth - width - 16)) + "px";
-    const up = below < platforms.scrollHeight + 2 && above > below;
-    platforms.style.maxHeight = Math.max(0, up ? above : below) + "px";
-    platforms.style.top = (up ? button.top - 8 - platforms.offsetHeight : button.bottom + 8) + "px";
-  }
-  platforms.addEventListener("toggle", () => {
-    if (platforms.matches(":popover-open")) {
-      placePlatforms();
-      window.addEventListener("resize", placePlatforms);
-      window.addEventListener("scroll", placePlatforms);
-    } else {
-      window.removeEventListener("resize", placePlatforms);
-      window.removeEventListener("scroll", placePlatforms);
+  for (const trigger of $$(".cta [popovertarget]")) {
+    const menu = trigger.popoverTargetElement;
+    if (!menu) continue;
+    $("a", menu).autofocus = true;
+
+    function placeMenu() {
+      const button = trigger.getBoundingClientRect();
+      const width = Math.min(innerWidth - 32, Math.max(260, button.width));
+      const below = innerHeight - button.bottom - 16;
+      const above = button.top - 16;
+      menu.style.width = width + "px";
+      menu.style.left = Math.max(16, Math.min(button.right - width, innerWidth - width - 16)) + "px";
+      const up = below < menu.scrollHeight + 2 && above > below;
+      menu.style.maxHeight = Math.max(0, up ? above : below) + "px";
+      menu.style.top = (up ? button.top - 8 - menu.offsetHeight : button.bottom + 8) + "px";
     }
-  });
-  platforms.addEventListener("click", (event) => {
-    if (event.target.closest("a")) platforms.hidePopover();
-  });
-  document.addEventListener("focusin", (event) => {
-    if (event.target !== picker && !platforms.contains(event.target) && platforms.matches(":popover-open"))
-      platforms.hidePopover();
-  });
+    menu.addEventListener("toggle", () => {
+      if (menu.matches(":popover-open")) {
+        placeMenu();
+        window.addEventListener("resize", placeMenu);
+        window.addEventListener("scroll", placeMenu);
+      } else {
+        window.removeEventListener("resize", placeMenu);
+        window.removeEventListener("scroll", placeMenu);
+      }
+    });
+    menu.addEventListener("click", (event) => {
+      if (event.target.closest("a")) menu.hidePopover();
+    });
+    document.addEventListener("focusin", (event) => {
+      if (event.target !== trigger && !menu.contains(event.target) && menu.matches(":popover-open"))
+        menu.hidePopover();
+    });
+  }
 
   /* Тема и язык */
   function setTheme(theme, save) {

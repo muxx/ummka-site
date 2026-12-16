@@ -185,24 +185,24 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hero-copy { container-type: inline-size; }
 .hero .cta { gap: 10px; flex-wrap: nowrap; }
 .platform-picker .short { display: none; }
-.platform-picker .ic { width: 16px; height: 16px; }
-.platform-picker:has(+ :popover-open) .ic { transform: rotate(180deg); }
-#platforms {
+.btn .caret { width: 16px; height: 16px; }
+.btn:has(+ :popover-open) .caret { transform: rotate(180deg); }
+.download-menu {
   position: fixed; inset: auto; margin: 0; padding: 6px; border-radius: 14px;
   color: var(--ink); background: var(--tile); border: 1px solid var(--line);
   box-shadow: 0 12px 36px #07172933; overflow: auto;
 }
-#platforms a {
+.download-menu a {
   display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 12px;
   font: 600 15px/1.2 var(--body); text-decoration: none; border-radius: 9px;
 }
-#platforms a:hover, #platforms a:focus-visible { background: var(--tile-2); outline-offset: -2px; }
-#platforms small { display: block; color: var(--mut); margin-top: 3px; font-weight: 400; }
+.download-menu a:hover, .download-menu a:focus-visible { background: var(--tile-2); outline-offset: -2px; }
+.download-menu small { display: block; color: var(--mut); margin-top: 3px; font-weight: 400; }
 @media (min-width: 521px) {
-  @container (width < 430px) {
+  @container (width < 440px) {
     .hero .btn { padding-inline: 10px; }
   }
-  @container (width < 406px) {
+  @container (width < 416px) {
     .platform-picker.ghost span { display: none; }
     .platform-picker.ghost .short { display: inline; }
   }

@@ -121,14 +121,14 @@
         <div class="hero-copy">
           <p>{{hero.sub}}</p>
           <div class="cta">
-            <button type="button" class="btn primary platform-picker" popovertarget="platforms" data-other="{{hero.other}}">
+            <button type="button" tabindex="0" class="btn primary platform-picker" popovertarget="platforms" data-other="{{hero.other}}">
               <span>{{hero.choose}}</span><span class="short">{{hero.short}}</span>
-              <svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+              <svg class="ic caret" aria-hidden="true"><use href="#i-chevron-down"/></svg>
             </button>
-            <ul id="platforms" popover aria-label="{{hero.choose}}">
-              <li><a tabindex="0" href="{{links.mac}}"><svg class="ic" aria-hidden="true"><use href="#i-brand-apple"/></svg><span>macOS<small>{{download.macNote}}</small></span></a></li>
-              <li><a tabindex="0" href="{{links.android}}"><svg class="ic" aria-hidden="true"><use href="#i-brand-android"/></svg><span>Android<small>{{download.androidNote}}</small></span></a></li>
-              <li><a tabindex="0" href="{{links.linux}}"><svg class="ic" aria-hidden="true"><use href="#i-brand-linux"/></svg><span>Linux<small>x86-64, DEB</small></span></a></li>
+            <ul id="platforms" class="download-menu" popover aria-label="{{hero.choose}}">
+              <li data-platform="mac"><a tabindex="0" href="{{links.mac}}"><svg class="ic" aria-hidden="true"><use href="#i-brand-apple"/></svg><span>macOS<small>{{download.macNote}}</small></span></a></li>
+              <li data-platform="android"><a tabindex="0" href="{{links.android}}"><svg class="ic" aria-hidden="true"><use href="#i-brand-android"/></svg><span>Android<small>{{download.androidNote}}</small></span></a></li>
+              {{linuxOptions}}
             </ul>
           </div>
         </div>
@@ -258,7 +258,14 @@
         <div class="cta">
           <a class="btn primary" data-download="mac" href="{{links.mac}}"><svg class="ic"><use href="#i-brand-apple"/></svg><span>{{download.mac}}<small>{{download.macNote}}</small></span></a>
           <a class="btn ghost" data-download="android" href="{{links.android}}"><svg class="ic"><use href="#i-brand-android"/></svg><span>{{download.android}}<small>{{download.androidNote}}</small></span></a>
-          <a class="btn ghost" data-download="linux" href="{{links.linux}}"><svg class="ic"><use href="#i-brand-linux"/></svg><span>{{download.linux}}<small>x86-64, DEB</small></span></a>
+          <button type="button" tabindex="0" class="btn ghost" data-download="linux" popovertarget="linux-formats">
+            <svg class="ic" aria-hidden="true"><use href="#i-brand-linux"/></svg>
+            <span>{{download.linux}}<small>x86-64, DEB / AppImage</small></span>
+            <svg class="ic caret" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+          </button>
+          <ul id="linux-formats" class="download-menu" popover aria-label="{{download.linux}}">
+            {{linuxOptions}}
+          </ul>
         </div>
         <p class="fine">{{download.linuxSystems}} <a href="{{links.linuxSetup}}">{{download.linuxSetup}}</a></p>
         <p class="fine">{{download.planned}} {{download.sso}} <a href="{{links.serverSetup}}">{{download.ssoLink}}</a></p>

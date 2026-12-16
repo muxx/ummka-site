@@ -124,14 +124,14 @@
         <div class="hero-copy">
           <p>Un cliente de código abierto para Mattermost. Rápido, nativo y cómodo.</p>
           <div class="cta">
-            <button type="button" class="btn primary platform-picker" popovertarget="platforms" data-other="Otras plataformas">
+            <button type="button" tabindex="0" class="btn primary platform-picker" popovertarget="platforms" data-other="Otras plataformas">
               <span>Elegir plataforma</span><span class="short">Otras</span>
-              <svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+              <svg class="ic caret" aria-hidden="true"><use href="#i-chevron-down"/></svg>
             </button>
-            <ul id="platforms" popover aria-label="Elegir plataforma">
-              <li><a tabindex="0" href="https://github.com/muxx/ummka/releases/latest/download/ummka-macos-arm64.zip"><svg class="ic" aria-hidden="true"><use href="#i-brand-apple"/></svg><span>macOS<small>Apple Silicon, ZIP</small></span></a></li>
-              <li><a tabindex="0" href="https://github.com/muxx/ummka/releases/latest/download/ummka-android-arm64.apk"><svg class="ic" aria-hidden="true"><use href="#i-brand-android"/></svg><span>Android<small>ARM64, APK</small></span></a></li>
-              <li><a tabindex="0" href="https://github.com/muxx/ummka/releases/latest/download/ummka-linux-amd64.deb"><svg class="ic" aria-hidden="true"><use href="#i-brand-linux"/></svg><span>Linux<small>x86-64, DEB</small></span></a></li>
+            <ul id="platforms" class="download-menu" popover aria-label="Elegir plataforma">
+              <li data-platform="mac"><a tabindex="0" href="https://github.com/muxx/ummka/releases/latest/download/ummka-macos-arm64.zip"><svg class="ic" aria-hidden="true"><use href="#i-brand-apple"/></svg><span>macOS<small>Apple Silicon, ZIP</small></span></a></li>
+              <li data-platform="android"><a tabindex="0" href="https://github.com/muxx/ummka/releases/latest/download/ummka-android-arm64.apk"><svg class="ic" aria-hidden="true"><use href="#i-brand-android"/></svg><span>Android<small>ARM64, APK</small></span></a></li>
+              <li data-platform="linux"><a tabindex="0" href="https://github.com/muxx/ummka/releases/latest/download/ummka-linux-amd64.deb"><svg class="ic" aria-hidden="true"><use href="#i-brand-linux"/></svg><span>Linux · DEB<small>x86-64 · Instalar con APT</small></span></a></li><li data-platform="linux"><a tabindex="0" href="https://github.com/muxx/ummka/releases/latest/download/ummka-linux-amd64.AppImage"><svg class="ic" aria-hidden="true"><use href="#i-brand-linux"/></svg><span>Linux · AppImage<small>x86-64 · Ejecutar sin instalar</small></span></a></li>
             </ul>
           </div>
         </div>
@@ -290,9 +290,16 @@ flowchart LR
         <div class="cta">
           <a class="btn primary" data-download="mac" href="https://github.com/muxx/ummka/releases/latest/download/ummka-macos-arm64.zip"><svg class="ic"><use href="#i-brand-apple"/></svg><span>Descargar para macOS<small>Apple Silicon, ZIP</small></span></a>
           <a class="btn ghost" data-download="android" href="https://github.com/muxx/ummka/releases/latest/download/ummka-android-arm64.apk"><svg class="ic"><use href="#i-brand-android"/></svg><span>Descargar para Android<small>ARM64, APK</small></span></a>
-          <a class="btn ghost" data-download="linux" href="https://github.com/muxx/ummka/releases/latest/download/ummka-linux-amd64.deb"><svg class="ic"><use href="#i-brand-linux"/></svg><span>Descargar para Linux<small>x86-64, DEB</small></span></a>
+          <button type="button" tabindex="0" class="btn ghost" data-download="linux" popovertarget="linux-formats">
+            <svg class="ic" aria-hidden="true"><use href="#i-brand-linux"/></svg>
+            <span>Descargar para Linux<small>x86-64, DEB / AppImage</small></span>
+            <svg class="ic caret" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+          </button>
+          <ul id="linux-formats" class="download-menu" popover aria-label="Descargar para Linux">
+            <li data-platform="linux"><a tabindex="0" href="https://github.com/muxx/ummka/releases/latest/download/ummka-linux-amd64.deb"><svg class="ic" aria-hidden="true"><use href="#i-brand-linux"/></svg><span>Linux · DEB<small>x86-64 · Instalar con APT</small></span></a></li><li data-platform="linux"><a tabindex="0" href="https://github.com/muxx/ummka/releases/latest/download/ummka-linux-amd64.AppImage"><svg class="ic" aria-hidden="true"><use href="#i-brand-linux"/></svg><span>Linux · AppImage<small>x86-64 · Ejecutar sin instalar</small></span></a></li>
+          </ul>
         </div>
-        <p class="fine">Compatible con Ubuntu 24.04, Linux Mint 22 Cinnamon y 22.3 MATE con las últimas actualizaciones. <a href="https://github.com/muxx/ummka/blob/master/docs/linux.md">Instalar y actualizar en Linux</a></p>
+        <p class="fine">El paquete DEB es compatible con Ubuntu 24.04 y 26.04, Linux Mint 22 Cinnamon y 22.3 MATE con las últimas actualizaciones. <a href="https://github.com/muxx/ummka/blob/master/docs/linux.md">Instalar y actualizar en Linux</a></p>
         <p class="fine">iOS y Windows están previstos. Para usar SSO en un servidor propio, permite el esquema de retorno de Ummka. <a href="https://github.com/muxx/ummka/blob/master/docs/server-setup.md">Configuración del servidor</a></p>
       </div>
     </div>

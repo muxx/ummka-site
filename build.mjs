@@ -133,6 +133,15 @@ function viewerArt(viewer) {
 function render(strings) {
   const partials = {
     sprite: iconSprite(),
+    linuxOptions: [
+      ["DEB", strings.links.linuxDeb, strings.download.debNote],
+      ["AppImage", strings.links.linuxAppImage, strings.download.appImageNote],
+    ]
+      .map(
+        ([format, href, note]) =>
+          `<li data-platform="linux"><a tabindex="0" href="${escapeHtml(href)}"><svg class="ic" aria-hidden="true"><use href="#i-brand-linux"/></svg><span>Linux · ${format}<small>x86-64 · ${escapeHtml(note)}</small></span></a></li>`,
+      )
+      .join(""),
     bear: inlineSvg("src/bear.svg", "bear-svg", strings.hero.bearAlt),
     bearSmall: inlineSvg("src/bear-small.svg", "brand-bear"),
     wordmark: inlineSvg("src/wordmark.svg", "brand-word", "Ummka"),
