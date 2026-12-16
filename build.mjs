@@ -138,8 +138,8 @@ function render(strings) {
   const partials = {
     sprite: iconSprite(),
     linuxOptions: [
-      ["DEB", strings.links.linuxDeb, strings.download.debNote],
       ["AppImage", strings.links.linuxAppImage, strings.download.appImageNote],
+      ["DEB", strings.links.linuxDeb, strings.download.debNote],
     ]
       .map(
         ([format, href, note]) =>
