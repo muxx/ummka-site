@@ -25,11 +25,11 @@ All commands run from the repository root. npm and uv use the checked-in lockfil
 
 | Command | Source | Output |
 | --- | --- | --- |
-| `npm run pages` | `src/page.html`, `src/strings.mjs`, SVG marks and icons | `index.html`, `ru/index.html`, `es/index.html` and `assets/img/ummka.svg` |
+| `npm run pages` | `src/page.html`, `src/strings.mjs`, `assets/site.css`, `assets/site.js`, SVG marks and icons | `index.html`, `ru/index.html`, `es/index.html` and `assets/img/ummka.svg` |
 | `npm run icons` | `src/Ummka.icon` with its bear and sky layers | `assets/img/app-icon.png`, `apple-touch-icon.png` and `favicon.png` |
 | `npm run bear` | `src/motion/bear-walk.py` and `src/bear.svg` | `assets/img/bear-walk.webp` and the editable `src/motion/build/bear-walk.kra` |
 | `npm run previews` | The built pages, local fonts and demo assets | `assets/img/og-en.jpg`, `og-ru.jpg` and `og-es.jpg` at 1200 × 630 |
 
-After changing only the template or copy, run `node build.mjs`. To view the site, run `python3 -m http.server 4173` and open [localhost:4173](http://localhost:4173). Redraw the social previews after changing the headline or app window.
+After editing the template, copy, CSS or JavaScript, run `npm run pages` and commit the generated HTML. The build adds a content hash to each CSS and JavaScript URL so browsers fetch changed files. To view the site, run `python3 -m http.server 4173` and open [localhost:4173](http://localhost:4173). Redraw the social previews after changing the headline or app window.
 
 GitHub Pages serves the committed HTML and public assets. The editable Krita export, frame PNGs and exposure sheet are local build products. To keep the intermediate files, use `UMMKA_MOTION_TMP=src/motion/build/frames npm run bear`.

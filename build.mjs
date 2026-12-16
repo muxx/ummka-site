@@ -1,5 +1,6 @@
 // Builds the localized pages and publishes the SVG mark.
 // Запуск: node build.mjs
+import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,6 +8,9 @@ import { languages } from "./src/strings.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const read = (path) => readFileSync(join(root, path), "utf8");
+const assetUrl = (path) => `/${path}?v=${createHash("sha256").update(read(path)).digest("hex").slice(0, 12)}`;
+const stylesheet = assetUrl("assets/site.css");
+const script = assetUrl("assets/site.js");
 const origin = "https://ummka.app";
 const names = { en: "English", ru: "Русский", es: "Español" };
 const locales = { en: "en_US", ru: "ru_RU", es: "es_ES" };
@@ -182,6 +186,8 @@ function render(strings) {
       .join("\n  "),
     langPaths: JSON.stringify(Object.fromEntries(languages.map((other) => [other.lang, other.path]))),
     assets: "/assets",
+    stylesheet,
+    script,
     ogImage: `${origin}/assets/img/og-${strings.lang}.jpg`,
     ogLocale: locales[strings.lang],
     fontSubset: strings.lang === "ru" ? "cyrillic" : "latin",
