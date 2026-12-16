@@ -54,7 +54,8 @@ for (const strings of languages) {
         radial-gradient(60% 70% at 86% 0%, #3fa98a66, transparent 70%),
         radial-gradient(46% 60% at 8% 0%, #2f5f9c80, transparent 72%); }
       .brand { position: absolute; left: 64px; top: 52px; display: flex; align-items: flex-end; gap: 14px; }
-      .brand .mark { width: 58px; height: 58px; transform: translateY(3px); }
+      /* Нижнее поле знака 3,15 px плюс 7% высоты надписи, как в шапке сайта. */
+      .brand .mark { width: 58px; height: 58px; transform: translateY(5.67px); }
       .brand .word { height: 36px; width: auto; color: #eef2f6; }
       .copy { position: absolute; left: 64px; top: 168px; width: 500px; }
       h1 { margin: 0; font: 600 58px/1.06 "Geologica", sans-serif; letter-spacing: -0.025em; }
